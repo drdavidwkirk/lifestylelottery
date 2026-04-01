@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Life Style Lottery</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8D5A3;
+    --gold-dim: #8B6914;
+    --black: #080808;
+    --dark: #111111;
+    --text: #E8E0D0;
+    --text-dim: #8A8070;
+    --accent: #1A1A1A;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--black);
+    color: var(--text);
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 300;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse at 20% 50%, rgba(201,168,76,0.04) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(201,168,76,0.03) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 80%, rgba(201,168,76,0.02) 0%, transparent 40%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 60px 32px;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 70px;
+    animation: fadeUp 1s ease both;
+  }
+
+  .logo-mark {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 11px;
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(38px, 6vw, 56px);
+    font-weight: 300;
+    line-height: 1.1;
+    letter-spacing: -1px;
+  }
+
+  .logo span { color: var(--gold); font-style: italic; }
+
+  .tagline {
+    margin-top: 16px;
+    font-size: 11px;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    color: var(--text-dim);
+  }
+
+  .divider {
+    width: 40px;
+    height: 1px;
+    background: var(--gold);
+    margin: 20px auto;
+    opacity: 0.4;
+  }
+
+  .progress {
+    display: flex;
+    gap: 6px;
+    margin-bottom: 48px;
+    justify-content: center;
+    animation: fadeUp 1s ease 0.3s both;
+  }
+
+  .prog-dot {
+    width: 20px;
+    height: 2px;
+    background: rgba(201,168,76,0.2);
+    transition: background 0.5s ease;
+  }
+
+  .prog-dot.active { background: var(--gold); }
+
+  .chat {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+  }
+
+  .message { animation: fadeUp 0.5s ease both; }
+
+  .message.system {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .system-icon {
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--gold-dim);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .system-icon svg { width: 14px; height: 14px; fill: var(--gold); opacity: 0.7; }
+
+  .message-content { flex: 1; }
+
+  .message-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 300;
+    line-height: 1.6;
+  }
+
+  .message-sub {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    line-height: 1.7;
+  }
+
+  .message.user { display: flex; justify-content: flex-end; }
+
+  .user-bubble {
+    background: var(--accent);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 2px 20px 20px 20px;
+    padding: 14px 20px;
+    max-width: 80%;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--gold-light);
+    line-height: 1.5;
+  }
+
+  .lottery-options, .options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .lottery-options {
+    grid-template-columns: 1fr 1fr;
+    max-width: 420px;
+  }
+
+  .coming-soon {
+    margin-top: 12px;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .lottery-btn, .option-btn {
+    background: transparent;
+    border: 1px solid rgba(201,168,76,0.2);
+    color: var(--text);
+    padding: 16px 20px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    text-align: left;
+  }
+
+  .lottery-btn:hover, .option-btn:hover {
+    border-color: rgba(201,168,76,0.6);
+    color: var(--gold-light);
+  }
+
+  .lottery-flag { display: block; font-size: 22px; margin-bottom: 8px; }
+  .lottery-name { display: block; font-size: 12px; color: var(--gold); margin-bottom: 4px; }
+  .lottery-detail { display: block; font-size: 10px; color: var(--text-dim); text-transform: none; }
+  .opt-icon { display: block; font-size: 20px; margin-bottom: 8px; }
+
+  .input-area { margin-top: 16px; }
+
+  .dream-input {
+    width: 100%;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(201,168,76,0.3);
+    padding: 16px 0;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-style: italic;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.3s ease;
+    caret-color: var(--gold);
+  }
+
+  .dream-input::placeholder { color: var(--text-dim); font-style: italic; }
+  .dream-input:focus { border-bottom-color: var(--gold); }
+
+  .input-hint { margin-top: 8px; font-size: 11px; color: var(--text-dim); letter-spacing: 1px; }
+
+  .submit-btn {
+    margin-top: 20px;
+    background: transparent;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    padding: 14px 32px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .submit-btn:hover { background: rgba(201,168,76,0.08); border-color: var(--gold); color: var(--gold-light); }
+  .submit-btn svg { width: 14px; height: 14px; fill: currentColor; transition: transform 0.3s ease; }
+  .submit-btn:hover svg { transform: translateX(4px); }
+
+  .ticket-reveal {
+    margin-top: 8px;
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 40px;
+    position: relative;
+    overflow: hidden;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .ticket-reveal::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .ticket-reveal::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .ticket-label {
+    font-size: 10px;
+    letter-spacing: 5px;
+    text-transform: uppercase;
+    color: var(--gold);
+    opacity: 0.7;
+    margin-bottom: 8px;
+  }
+
+  .ticket-dream {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-style: italic;
+    color: var(--text-dim);
+    margin-bottom: 32px;
+    line-height: 1.5;
+  }
+
+  .numbers {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
+    align-items: center;
+  }
+
+  .number-ball {
+    width: 56px;
+    height: 56px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: var(--gold);
+    animation: ballReveal 0.5s ease both;
+    position: relative;
+    background: radial-gradient(circle at 30% 30%, rgba(201,168,76,0.08), transparent);
+  }
+
+  .number-ball::before {
+    content: '';
+    position: absolute;
+    inset: 3px;
+    border-radius: 50%;
+    border: 1px solid rgba(201,168,76,0.1);
+  }
+
+  .number-ball.bonus {
+    border-color: rgba(201,168,76,0.35);
+    color: var(--text-dim);
+    background: radial-gradient(circle at 30% 30%, rgba(201,168,76,0.03), transparent);
+  }
+
+  .bonus-sep {
+    font-size: 18px;
+    color: var(--text-dim);
+    opacity: 0.5;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  @keyframes ballReveal {
+    from { opacity: 0; transform: scale(0.5) rotate(-10deg); }
+    to { opacity: 1; transform: scale(1) rotate(0); }
+  }
+
+  .ticket-footer {
+    font-size: 11px;
+    color: var(--text-dim);
+    letter-spacing: 1px;
+    line-height: 1.8;
+    border-top: 1px solid rgba(255,255,255,0.05);
+    padding-top: 20px;
+  }
+
+  .ticket-footer strong { color: var(--text); font-weight: 400; }
+
+  .buy-btn {
+    margin-top: 24px;
+    width: 100%;
+    background: linear-gradient(135deg, rgba(201,168,76,0.15), rgba(201,168,76,0.05));
+    border: 1px solid var(--gold);
+    color: var(--gold-light);
+    padding: 20px 32px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .buy-btn:hover { background: linear-gradient(135deg, rgba(201,168,76,0.25), rgba(201,168,76,0.1)); }
+
+  .restart-btn {
+    margin-top: 16px;
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    cursor: pointer;
+    padding: 8px 0;
+    transition: color 0.3s ease;
+    display: block;
+    text-align: center;
+    width: 100%;
+  }
+
+  .restart-btn:hover { color: var(--gold); }
+
+  .error-msg {
+    color: #c0704a;
+    font-size: 12px;
+    letter-spacing: 1px;
+    margin-top: 12px;
+    display: none;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .hidden { display: none !important; }
+
+  .thinking { display: flex; align-items: center; gap: 6px; padding: 8px 0; }
+
+  .dot {
+    width: 4px; height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    opacity: 0.4;
+    animation: pulse 1.4s ease infinite;
+  }
+
+  .dot:nth-child(2) { animation-delay: 0.2s; }
+  .dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes pulse {
+    0%, 80%, 100% { opacity: 0.4; transform: scale(1); }
+    40% { opacity: 1; transform: scale(1.3); }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="header">
+    <div class="logo-mark">Est. 2024</div>
+    <div class="logo">Life <span>Style</span> Lottery</div>
+    <div class="divider"></div>
+    <div class="tagline">Your dream. Your numbers. Your destiny.</div>
+  </header>
+
+  <div class="progress">
+    <div class="prog-dot active" id="p1"></div>
+    <div class="prog-dot" id="p2"></div>
+    <div class="prog-dot" id="p3"></div>
+    <div class="prog-dot" id="p4"></div>
+    <div class="prog-dot" id="p5"></div>
+  </div>
+
+  <div class="chat" id="chat">
+
+    <!-- Step 0: Choose lottery -->
+    <div class="message system" id="step0">
+      <div class="system-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="message-content">
+        <div class="message-text">Which lottery are you playing?</div>
+        <div class="message-sub">Your numbers will be generated for your draw</div>
+        <div class="lottery-options">
+          <button class="lottery-btn" onclick="selectLottery('uk', 'UK Lotto')">
+            <span class="lottery-flag">🇬🇧</span>
+            <span class="lottery-name">UK Lotto</span>
+            <span class="lottery-detail">Pick 6 from 1–59 · £2.00</span>
+          </button>
+          <button class="lottery-btn" onclick="selectLottery('euro', 'EuroMillions')">
+            <span class="lottery-flag">🇪🇺</span>
+            <span class="lottery-name">EuroMillions</span>
+            <span class="lottery-detail">Pick 5 from 1–50 · £2.50</span>
+          </button>
+        </div>
+        <div class="coming-soon">More lotteries coming soon</div>
+      </div>
+    </div>
+
+    <!-- Step 1: Dream category -->
+    <div class="message system hidden" id="step1">
+      <div class="system-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="message-content">
+        <div class="message-text">If you won tonight, what would change first?</div>
+        <div class="message-sub">Choose the dream that calls to you</div>
+        <div class="options">
+          <button class="option-btn" onclick="selectCategory('buy', 'Something I\'d buy')">
+            <span class="opt-icon">✦</span>Something I'd buy
+          </button>
+          <button class="option-btn" onclick="selectCategory('go', 'Somewhere I\'d go')">
+            <span class="opt-icon">◈</span>Somewhere I'd go
+          </button>
+          <button class="option-btn" onclick="selectCategory('change', 'Something I\'d change')">
+            <span class="opt-icon">◇</span>Something I'd change
+          </button>
+          <button class="option-btn" onclick="selectCategory('give', 'Something I\'d give')">
+            <span class="opt-icon">○</span>Something I'd give
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Step 2: First detail -->
+    <div class="message system hidden" id="step2">
+      <div class="system-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="message-content">
+        <div class="message-text" id="step2-question">Tell us more...</div>
+        <div class="message-sub" id="step2-sub"></div>
+        <div class="input-area">
+          <input type="text" class="dream-input" id="dream-input-1" placeholder="Be specific — the detail is the magic" />
+          <div class="input-hint">The more precise your dream, the more uniquely yours your numbers become</div>
+        </div>
+        <button class="submit-btn" onclick="submitDetail1()">
+          Continue
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 3: Deeper detail -->
+    <div class="message system hidden" id="step3">
+      <div class="system-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"/></svg>
+      </div>
+      <div class="message-content">
+        <div class="message-text" id="step3-question">One more detail...</div>
+        <div class="message-sub" id="step3-sub"></div>
+        <div class="input-area">
+          <input type="text" class="dream-input" id="dream-input-2" placeholder="Colour, spec, location, name..." />
+          <div class="input-hint">This is what makes your ticket exclusively yours</div>
+        </div>
+        <button class="submit-btn" onclick="submitDetail2()">
+          Generate my numbers
+          <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </button>
+        <div class="error-msg" id="error-msg">Something went wrong. Please try again.</div>
+      </div>
+    </div>
+
+    <!-- Thinking -->
+    <div class="message hidden" id="thinking">
+      <div class="thinking">
+        <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      </div>
+    </div>
+
+    <!-- Ticket reveal -->
+    <div class="message hidden" id="ticket-area">
+      <div class="ticket-reveal">
+        <div class="ticket-label">Your Numbers</div>
+        <div class="ticket-dream" id="ticket-dream-text"></div>
+        <div class="numbers" id="numbers-display"></div>
+        <div class="ticket-footer">
+          <strong>These numbers are yours.</strong><br>
+          Generated from your dream alone. Nobody else on earth has described their dream exactly as you just did. Every week you play, these numbers carry your story.
+        </div>
+      </div>
+      <button class="buy-btn" id="buy-btn-text" onclick="buyTicket()">Buy This Ticket</button>
+      <button class="restart-btn" onclick="restart()">Dream something else →</button>
+    </div>
+
+    <!-- Confirmation -->
+    <div class="message hidden" id="bought-area">
+      <div class="ticket-reveal">
+        <div class="ticket-label">You're in the draw</div>
+        <div class="message-text" style="font-family:'Cormorant Garamond',serif;font-size:26px;margin-bottom:12px;">Good luck. Dream big.</div>
+        <div class="message-sub">Your numbers have been entered into this week's draw.</div>
+      </div>
+      <button class="restart-btn" onclick="restart()">Add another dream →</button>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  // ─────────────────────────────────────────
+  // NOTE: The algorithm is server-side only.
+  // This page simply collects the dream and
+  // calls /api/generate — nothing more.
+  // ─────────────────────────────────────────
+
+  let state = { lotteryKey: '', lotteryName: '', price: '', category: '', detail1: '', detail2: '' };
+
+  const categoryQuestions = {
+    buy:    { q2: "What exactly would you buy?",       s2: "Name it precisely — make, model, or describe it in full",    q3: "What makes it yours specifically?",           s3: "Colour, specification, where you'd keep it" },
+    go:     { q2: "Where exactly would you go?",       s2: "A place, a hotel, a view — be as specific as you can",       q3: "What would it feel like to be there?",        s3: "The address, the suite, who you'd be with" },
+    change: { q2: "What would you change first?",      s2: "Describe it as it would be — not as it is now",              q3: "What does that change look like in detail?",  s3: "The more specific, the more it becomes truly yours" },
+    give:   { q2: "What would you give, and to whom?", s2: "Name the gift and the person — make it real",                q3: "Describe exactly what that moment looks like",s3: "Where, when, how — the detail that lives in your heart" },
+  };
+
+  function setProgress(step) {
+    ['p1','p2','p3','p4','p5'].forEach((id, i) => {
+      document.getElementById(id).classList.toggle('active', i < step);
+    });
+  }
+
+  function addUserBubble(text) {
+    const el = document.createElement('div');
+    el.className = 'message user';
+    el.innerHTML = `<div class="user-bubble">${text}</div>`;
+    document.getElementById('thinking').before(el);
+  }
+
+  function selectLottery(key, name) {
+    state.lotteryKey = key;
+    state.lotteryName = name;
+    addUserBubble(name);
+    setTimeout(() => {
+      document.getElementById('step1').classList.remove('hidden');
+      document.getElementById('step1').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setProgress(2);
+    }, 400);
+  }
+
+  function selectCategory(cat, label) {
+    state.category = cat;
+    addUserBubble(label);
+    const q = categoryQuestions[cat];
+    document.getElementById('step2-question').textContent = q.q2;
+    document.getElementById('step2-sub').textContent = q.s2;
+    setTimeout(() => {
+      document.getElementById('step2').classList.remove('hidden');
+      document.getElementById('step2').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setProgress(3);
+    }, 400);
+  }
+
+  function submitDetail1() {
+    const val = document.getElementById('dream-input-1').value.trim();
+    if (!val) return;
+    state.detail1 = val;
+    addUserBubble(val);
+    const q = categoryQuestions[state.category];
+    document.getElementById('step3-question').textContent = q.q3;
+    document.getElementById('step3-sub').textContent = q.s3;
+    setTimeout(() => {
+      document.getElementById('step3').classList.remove('hidden');
+      document.getElementById('step3').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setProgress(4);
+    }, 400);
+  }
+
+  async function submitDetail2() {
+    const val = document.getElementById('dream-input-2').value.trim();
+    if (!val) return;
+    state.detail2 = val;
+    const fullDream = `${state.detail1} ${state.detail2}`;
+    addUserBubble(val);
+
+    document.getElementById('thinking').classList.remove('hidden');
+    document.getElementById('error-msg').style.display = 'none';
+    setProgress(5);
+
+    try {
+      // ── Single API call — algorithm lives entirely server-side ──
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ dream: fullDream, lotteryKey: state.lotteryKey }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) throw new Error(data.error || 'Failed to generate ticket');
+
+      setTimeout(() => {
+        document.getElementById('thinking').classList.add('hidden');
+        document.getElementById('ticket-dream-text').textContent = `"${fullDream}"`;
+
+        const numbersDiv = document.getElementById('numbers-display');
+        numbersDiv.innerHTML = '';
+
+        data.numbers.forEach((num, i) => {
+          const ball = document.createElement('div');
+          ball.className = 'number-ball';
+          ball.textContent = num;
+          ball.style.animationDelay = `${i * 0.12}s`;
+          numbersDiv.appendChild(ball);
+        });
+
+        if (data.bonus) {
+          const sep = document.createElement('div');
+          sep.className = 'bonus-sep';
+          sep.textContent = '+';
+          numbersDiv.appendChild(sep);
+          const ball = document.createElement('div');
+          ball.className = 'number-ball bonus';
+          ball.textContent = data.bonus;
+          ball.style.animationDelay = `${data.numbers.length * 0.12}s`;
+          ball.title = 'Bonus ball';
+          numbersDiv.appendChild(ball);
+        }
+
+        document.getElementById('buy-btn-text').textContent = `Buy This Ticket — ${data.price}`;
+        document.getElementById('ticket-area').classList.remove('hidden');
+        document.getElementById('ticket-area').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 1800);
+
+    } catch (err) {
+      document.getElementById('thinking').classList.add('hidden');
+      const errEl = document.getElementById('error-msg');
+      errEl.textContent = err.message || 'Something went wrong. Please try again.';
+      errEl.style.display = 'block';
+      setProgress(4);
+    }
+  }
+
+  function buyTicket() {
+    document.getElementById('ticket-area').classList.add('hidden');
+    document.getElementById('bought-area').classList.remove('hidden');
+    document.getElementById('bought-area').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function restart() {
+    document.querySelectorAll('.message.user').forEach(el => el.remove());
+    ['step1','step2','step3','ticket-area','bought-area','thinking'].forEach(id => {
+      document.getElementById(id).classList.add('hidden');
+    });
+    document.getElementById('step0').classList.remove('hidden');
+    document.getElementById('dream-input-1').value = '';
+    document.getElementById('dream-input-2').value = '';
+    document.getElementById('error-msg').style.display = 'none';
+    state = { lotteryKey: '', lotteryName: '', price: '', category: '', detail1: '', detail2: '' };
+    setProgress(1);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>
